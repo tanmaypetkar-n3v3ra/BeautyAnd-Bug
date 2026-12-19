@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>THE POP-UP APOCALYPSE — Retro Arcade Edition</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="mode-arcade">
+  <!-- Background layers: pixel starfield, moving neon glow, CRT scanlines -->
+  <div class="arcade-bg" aria-hidden="true">
+    <div class="bg-grid"></div>
+    <div class="bg-orb bg-orb-pink"></div>
+    <div class="bg-orb bg-orb-cyan"></div>
+    <div class="starfield" id="starfield"></div>
+    <div class="crt-scanlines"></div>
+    <div class="crt-vignette"></div>
+  </div>
+
+  <!-- Pixel transition wipe overlay for START THE CHAOS -->
+  <div class="pixel-wipe" id="pixel-wipe" aria-hidden="true"></div>
+
+  <!-- Reusable Toast Notification Stack (non-blocking pointer-events: none) -->
+  <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="false"></div>
+
+  <!-- Main Arcade App -->
+  <div id="arcade-app" class="arcade-app">
+    <!-- =========================
+         4. ARCADE NAVIGATION BAR
+         ========================= -->
+    <header class="arcade-nav" role="banner">
+      <div class="nav-brand">
+        <span class="nav-logo" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" shape-rendering="crispEdges">
+            <rect x="2" y="4" width="20" height="16" fill="#FF3CAC" />
+            <rect x="4" y="6" width="16" height="12" fill="#090014" />
+            <rect x="6" y="9" width="4" height="4" fill="#00F5FF" />
+            <rect x="14" y="9" width="4" height="4" fill="#39FF14" />
+            <rect x="8" y="15" width="8" height="2" fill="#FFE66D" />
+          </svg>
+        </span>
+        <div class="nav-brand-text">
+          <span class="brand-title">THE POP-UP APOCALYPSE</span>
+          <span class="brand-status">
+            <span class="online-dot" aria-hidden="true"></span>
+            ONLINE
+          </span>
+        </div>
+      </div>
+
+      <nav class="nav-links" aria-label="Primary arcade navigation">
+        <a href="#hero-section" class="nav-link">HOME</a>
+        <a href="#campus-post" class="nav-link">CAMPUS POST</a>
+        <button type="button" class="nav-link nav-btn-link" id="nav-cookie-btn">COOKIE CENTER</button>
+        <button type="button" class="nav-link nav-btn-link" id="nav-bot-btn">HELPBOT</button>
+      </nav>
+
+      <div class="nav-controls">
+        <div class="nav-chaos-pill" title="Current chaos level">
+          <span class="pill-label">CHAOS:</span>
+          <span id="nav-chaos-level" class="pill-value">LOW</span>
+        </div>
+
+        <button
+          type="button"
+          id="sound-toggle-btn"
+          class="nav-icon-btn"
+          aria-pressed="false"
+          title="Toggle retro Web Audio sound effects (OFF by default)"
+        >
+          <span id="sound-icon" aria-hidden="true">🔇</span>
+          <span id="sound-label">SFX: OFF</span>
+        </button>
+
+        <button
+          type="button"
+          id="nav-bell-btn"
+          class="nav-icon-btn bell-btn"
+          aria-label="Trigger arcade notification"
+          title="Check notifications"
+        >
+          <svg viewBox="0 0 24 24" width="18" height="18" shape-rendering="crispEdges" aria-hidden="true">
+            <rect x="10" y="2" width="4" height="3" fill="#FFE66D" />
+            <rect x="7" y="5" width="10" height="4" fill="#FFE66D" />
+            <rect x="5" y="9" width="14" height="7" fill="#FFE66D" />
+            <rect x="3" y="16" width="18" height="3" fill="#FF3CAC" />
+            <rect x="10" y="19" width="4" height="3" fill="#00F5FF" />
+          </svg>
+          <span class="bell-badge" id="bell-badge">3</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- =========================
+         5. HERO SECTION – START THE GAME
+         ========================= -->
+    <section id="hero-section" class="hero-section">
+      <!-- Floating 8-bit decorative sprites -->
+      <div class="hero-deco deco-coin" aria-hidden="true">
+        <svg viewBox="0 0 16 16" width="38" height="38" shape-rendering="crispEdges">
+          <rect x="5" y="1" width="6" height="14" fill="#FFE66D" />
+          <rect x="3" y="3" width="10" height="10" fill="#FFE66D" />
+          <rect x="6" y="4" width="4" height="8" fill="#FF9F1C" />
+          <rect x="7" y="5" width="2" height="6" fill="#FFE66D" />
+        </svg>
+      </div>
+      <div class="hero-deco deco-ghost" aria-hidden="true">
+        <svg viewBox="0 0 16 16" width="42" height="42" shape-rendering="crispEdges">
+          <rect x="4" y="2" width="8" height="10" fill="#FF3CAC" />
+          <rect x="2" y="4" width="12" height="9" fill="#FF3CAC" />
+          <rect x="2" y="13" width="2" height="2" fill="#FF3CAC" />
+          <rect x="6" y="13" width="4" height="2" fill="#FF3CAC" />
+          <rect x="12" y="13" width="2" height="2" fill="#FF3CAC" />
+          <rect x="4" y="6" width="3" height="3" fill="#FFFFFF" />
+          <rect x="9" y="6" width="3" height="3" fill="#FFFFFF" />
+          <rect x="5" y="7" width="2" height="2" fill="#090014" />
+          <rect x="10" y="7" width="2" height="2" fill="#090014" />
+        </svg>
+      </div>
+      <div class="hero-deco deco-mail" aria-hidden="true">
+        <svg viewBox="0 0 16 16" width="40" height="40" shape-rendering="crispEdges">
+          <rect x="1" y="3" width="14" height="10" fill="#00F5FF" />
+          <rect x="2" y="4" width="12" height="8" fill="#1C1030" />
+          <rect x="2" y="5" width="2" height="2" fill="#FFE66D" />
+          <rect x="4" y="7" width="2" height="2" fill="#FFE66D" />
+          <rect x="6" y="8" width="4" height="2" fill="#FFE66D" />
+          <rect x="10" y="7" width="2" height="2" fill="#FFE66D" />
+          <rect x="12" y="5" width="2" height="2" fill="#FFE66D" />
+        </svg>
+      </div>
+
+      <div class="hero-inner">
+        <p class="hero-eyebrow">★ INSERT COIN • 0 REAL COOKIES • PLAYER 1 READY ★</p>
+        <p class="hero-tagline">"You came to read. We came to ruin your peace."</p>
+        <h1 class="hero-heading">
+          YOUR INBOX IS ABOUT TO HAVE A <span class="heading-glow">BAD DAY.</span>
+        </h1>
+        <p class="hero-subtitle">
+          One innocent campus update. Four layers of digital suffering.
+        </p>
+
+        <div class="hero-cta-row">
+          <button type="button" id="start-chaos-btn" class="arcade-btn btn-start-chaos">
+            [ START THE CHAOS ]
+          </button>
+          <button type="button" id="hero-cookie-btn" class="arcade-btn btn-hero-secondary">
+            COOKIE CENTER
+          </button>
+        </div>
+
+        <p class="hero-game-status" id="hero-game-status">
+          STATUS: <span id="game-status-text">WAITING FOR PLAYER 1...</span>
+        </p>
+      </div>
+    </section>
+
+    <!-- =========================
+         SCROLL GRADIENT REVEAL (WebGL Rising Hill)
+         ========================= -->
+    <section
+      id="scroll-gradient-reveal"
+      class="sgr-section"
+      aria-label="Scroll gradient reveal transition"
+    >
+      <div class="sgr-track" id="sgr-track">
+        <div class="sgr-stage" id="sgr-stage">
+          <canvas id="sgr-canvas" class="sgr-canvas" aria-hidden="true"></canvas>
+          <div id="sgr-fallback" class="sgr-fallback" aria-hidden="true"></div>
+          <div id="sgr-before" class="sgr-text sgr-before">
+            <p>Scroll to</p>
+            <p class="sgr-muted">enter the chaos</p>
+          </div>
+          <div id="sgr-after" class="sgr-text sgr-after">
+            <p>No peace</p>
+            <p class="sgr-muted">past this point</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================
+         6. CAMPUS NEWSLETTER SECTION
+         ========================= -->
+    <main class="arcade-main" id="campus-post">
+      <div class="main-grid">
+        <!-- Mission Article Panel -->
+        <article class="arcade-panel article-panel">
+          <div class="panel-header">
+            <span class="panel-tag">MISSION 01 // THE DAILY DISTRACTION</span>
+            <span class="panel-chip">CAMPUS POST</span>
+          </div>
+
+          <div class="article-banner-row">
+            <div class="pixel-newspaper-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="44" height="44" shape-rendering="crispEdges">
+                <rect x="2" y="3" width="20" height="18" fill="#FFE66D" />
+                <rect x="4" y="5" width="16" height="14" fill="#1C1030" />
+                <rect x="6" y="7" width="12" height="3" fill="#FF3CAC" />
+                <rect x="6" y="12" width="5" height="5" fill="#00F5FF" />
+                <rect x="13" y="12" width="5" height="1" fill="#FFFFFF" />
+                <rect x="13" y="14" width="5" height="1" fill="#FFFFFF" />
+                <rect x="13" y="16" width="4" height="1" fill="#39FF14" />
+              </svg>
+            </div>
+            <div>
+              <p class="article-kicker">BREAKING NEWS • LEVEL: CAFFEINATED</p>
+              <h2 class="article-headline">
+                BREAKING: YOUR COLLEGE COFFEE MACHINE HAS DEVELOPED MAIN CHARACTER SYNDROME.
+              </h2>
+            </div>
+          </div>
+
+          <div class="article-body">
+            <p>
+              Sources near the third-floor lounge confirm the campus espresso machine now pauses
+              dramatically for six full seconds before dispensing lukewarm water, whispering what
+              bystanders describe as <em>"are you sure you deserve a latte today?"</em>
+            </p>
+            <p>
+              In a bold patch update nobody asked for, the machine unlocked a new attack called
+              <strong>"Mystery Foam,"</strong> which spawns exclusively when a student has four
+              minutes left before a lab submission. Technicians attempted to unplug it, only to be
+              met with a tiny blinking screen asking them to accept optional coffee cookies first.
+            </p>
+            <p class="article-quest-note">
+              <strong>YOUR REAL QUEST:</strong> Finish reading this post, survive the clingy cookie
+              control panel, escape the 3-stage pop-up apocalypse, ask HelpBot 3000 for a human, and
+              finally unsubscribe from the newsletter card right below.
+            </p>
+          </div>
+
+          <div class="article-meta-bar">
+            <span>AUTHOR: TIRED_INTERN_99</span>
+            <span>READ TIME: 45s</span>
+            <span>PEACE LEVEL: 0%</span>
+          </div>
+        </article>
+
+        <!-- Newsletter Subscription Card -->
+        <section class="arcade-panel newsletter-panel" id="newsletter-card" aria-labelledby="newsletter-title">
+          <div class="panel-header panel-header-pink">
+            <span class="panel-tag">STAGE 02 // INBOX TRAP</span>
+            <span class="panel-chip" id="subscription-badge">SUBSCRIBED</span>
+          </div>
+
+          <h2 id="newsletter-title" class="newsletter-heading">
+            THE DAILY DISTRACTION NEWSLETTER
+          </h2>
+          <p class="newsletter-desc">
+            We deliver "urgent" campus memes, reply-all panic, and 4 AM PDFs straight to your peace of mind.
+          </p>
+
+          <!-- Giant Bright Keep Sending Emails Button -->
+          <div class="keep-btn-wrap">
+            <button type="button" id="keep-emails-btn" class="arcade-btn giant-keep-btn">
+              <span class="keep-btn-main">YES! KEEP SENDING ME EMAILS!</span>
+              <span class="keep-btn-sub">★ RECOMMENDED • +47 EMAILS PER CLICK ★</span>
+            </button>
+            <p class="inline-status" id="sub-status-note">
+              Current subscription status: <strong id="sub-status-text">ACTIVE (12 emails/day)</strong>
+            </p>
+          </div>
+
+          <!-- 4 Confusing Checkboxes -->
+          <fieldset class="arcade-checkboxes">
+            <legend>OPTIONAL(?) DARK-PATTERN CHECKBOXES</legend>
+
+            <label class="pixel-check">
+              <input
+                type="checkbox"
+                checked
+                data-checked-msg="YES! Our inbox cannons are officially loaded."
+                data-unchecked-msg="You unchecked box 1. Boxes 2, 3, and 4 are judging you."
+              />
+              <span class="check-box-ui" aria-hidden="true"></span>
+              <span>1. I agree to receive emails.</span>
+            </label>
+
+            <label class="pixel-check">
+              <input
+                type="checkbox"
+                checked
+                data-checked-msg="Meta-email unlocked! Expect a confirmation about this confirmation."
+                data-unchecked-msg="Wait... now we have to email you about NOT emailing you about emails."
+              />
+              <span class="check-box-ui" aria-hidden="true"></span>
+              <span>2. I agree to receive emails about receiving emails.</span>
+            </label>
+
+            <label class="pixel-check">
+              <input
+                type="checkbox"
+                checked
+                data-checked-msg="Aww, we love emails too! Especially at 3:42 AM."
+                data-unchecked-msg="Double-negative confusion detected. HelpBot is smiling."
+              />
+              <span class="check-box-ui" aria-hidden="true"></span>
+              <span>3. I understand that not clicking unsubscribe means I love emails.</span>
+            </label>
+
+            <label class="pixel-check">
+              <input
+                type="checkbox"
+                data-checked-msg="Legal waiver accepted! Zero complaints allowed (virtually)."
+                data-unchecked-msg="Complaint rights restored! You may sigh loudly at the screen."
+              />
+              <span class="check-box-ui" aria-hidden="true"></span>
+              <span>4. I waive my right to complain about notifications.</span>
+            </label>
+          </fieldset>
+
+          <!-- Dynamic guidance bar (never blocks, helps judges track progress) -->
+          <div class="progress-hint-bar" id="progress-hint-bar" role="status" hidden></div>
+
+          <!-- Small Functional Unsubscribe Link -->
+          <div class="unsub-footer">
+            <span class="unsub-guilt">Tired of main-character coffee drama? You may click:</span>
+            <button type="button" id="unsubscribe-btn" class="tiny-unsub-link">
+              Unsubscribe
+            </button>
+            <span class="unsub-unlocked-tag" id="unsub-unlocked-tag" hidden>← READY TO CLEAR!</span>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- =========================
+         10. LIVE ARCADE CHAOS DASHBOARD (Floating HUD)
+         ========================= -->
+    <aside class="chaos-dashboard" id="chaos-dashboard" aria-label="Live Arcade Chaos Dashboard">
+      <div class="dash-header">
+        <span>CHAOS HUD</span>
+        <button
+          type="button"
+          id="dash-toggle-btn"
+          class="dash-toggle-btn"
+          aria-expanded="true"
+          title="Collapse or expand Chaos HUD"
+        >
+          _
+        </button>
+      </div>
+
+      <div class="dash-body" id="dash-body">
+        <div class="dash-stat-grid">
+          <div class="dash-stat">
+            <span class="dash-stat-label">POPUPS DEFEATED</span>
+            <strong id="stat-popups-defeated" class="dash-val cyan">0</strong>
+          </div>
+          <div class="dash-stat">
+            <span class="dash-stat-label">COOKIES REJECTED</span>
+            <strong id="stat-cookies-rejected" class="dash-val green">0</strong>
+          </div>
+          <div class="dash-stat">
+            <span class="dash-stat-label">ESCAPE ATTEMPTS</span>
+            <strong id="stat-escape-attempts" class="dash-val yellow">0</strong>
+          </div>
+          <div class="dash-stat">
+            <span class="dash-stat-label">EMAILS AVOIDED</span>
+            <strong id="stat-emails-avoided" class="dash-val pink">0</strong>
+          </div>
+          <div class="dash-stat dash-stat-full">
+            <span class="dash-stat-label">HELPBOT FRUSTRATION</span>
+            <strong id="stat-bot-frustration" class="dash-val purple">0%</strong>
+          </div>
+          <div class="dash-stat">
+            <span class="dash-stat-label">POPUP LEVEL</span>
+            <strong id="stat-popup-level" class="dash-val yellow">00</strong>
+          </div>
+          <div class="dash-stat">
+            <span class="dash-stat-label">COOKIE STRUGGLES</span>
+            <strong id="stat-cookie-struggles" class="dash-val pink">0</strong>
+          </div>
+          <div class="dash-stat dash-stat-full">
+            <span class="dash-stat-label">PEACE REMAINING</span>
+            <strong id="stat-peace-remaining" class="dash-val green">100%</strong>
+          </div>
+        </div>
+
+        <div class="rage-section">
+          <div class="rage-header">
+            <span>RAGE METER</span>
+            <span id="rage-percent">0%</span>
+          </div>
+          <div class="rage-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="rage-progressbar">
+            <div class="rage-bar-fill" id="rage-bar-fill"></div>
+          </div>
+          <p class="rage-warning" id="rage-warning" hidden>I THINK WE HAVE UPSET THE USER.</p>
+        </div>
+
+        <div class="victory-checklist">
+          <div class="chk-title">VICTORY OBJECTIVES:</div>
+          <div class="chk-item" id="obj-cookies">[ ] Cookies Saved</div>
+          <div class="chk-item" id="obj-popups">[ ] 3 Popups Escaped</div>
+          <div class="chk-item" id="obj-human">[ ] Human Requested</div>
+          <div class="chk-item" id="obj-unsub">[ ] Unsubscribed</div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- =========================
+         7. COOKIE BANNER + ARCADE CONTROL PANEL
+         ========================= -->
+    <div class="cookie-banner" id="cookie-banner" role="region" aria-label="Cookie consent banner">
+      <div class="cookie-banner-copy">
+        <span class="warn-pixel-icon" aria-hidden="true">!</span>
+        <span>
+          <strong>COOKIE ALERT:</strong> 5 pre-checked fake trackers want your vibes (0 real cookies stored).
+        </span>
+      </div>
+      <div class="cookie-banner-btns">
+        <button type="button" id="banner-open-cookies-btn" class="arcade-btn btn-banner-settings">
+          COOKIE SETTINGS
+        </button>
+        <button type="button" id="banner-accept-btn" class="arcade-btn btn-banner-accept">
+          ACCEPT ALL
+        </button>
+        <button type="button" id="banner-min-btn" class="mini-close-btn" aria-label="Minimize cookie banner">_</button>
+      </div>
+    </div>
+
+    <button type="button" id="cookie-pill-btn" class="cookie-pill-btn" hidden>
+      🍪 COOKIES (<span id="cookie-pill-count">5 ON</span>)
+    </button>
+
+    <!-- Cookie Settings Modal -->
+    <div class="modal-backdrop" id="cookie-modal-backdrop" hidden>
+      <div class="arcade-modal cookie-modal" role="dialog" aria-modal="true" aria-labelledby="cookie-modal-heading">
+        <div class="modal-bar modal-bar-purple">
+          <span class="modal-bar-title">⚠ COOKIE CONTROL PANEL</span>
+          <button type="button" class="mini-close-btn" id="close-cookie-modal-btn" aria-label="Close Cookie Settings">X</button>
+        </div>
+
+        <div class="modal-content">
+          <h2 id="cookie-modal-heading" class="cookie-heading">
+            WE LOVE COOKIES. YOU LOVE COOKIES. EVERYONE LOVES COOKIES.
+          </h2>
+          <p class="cookie-desc">
+            We need permission to make your browsing experience unnecessarily memorable.
+            (Zero real cookies — 100% fake in-memory switches.)
+          </p>
+
+          <div class="cookie-counter-bar">
+            <span>ACTIVE FAKE COOKIES:</span>
+            <strong id="cookie-live-counter">5 / 5</strong>
+          </div>
+
+          <div class="cookie-toggles" id="cookie-toggles">
+            <label class="cookie-toggle-row">
+              <div class="cookie-row-text">
+                <strong>Essential Cookies – Because we said so.</strong>
+                <span>Keeps the neon borders unnecessarily loud.</span>
+              </div>
+              <input
+                type="checkbox"
+                class="cookie-switch"
+                checked
+                data-on-msg="Essential rebellion enabled! Borders glow 4% brighter (mentally)."
+                data-off-msg="You turned off 'Essential' cookies. Rebel detected!"
+              />
+              <span class="pixel-switch" aria-hidden="true"></span>
+            </label>
+
+            <label class="cookie-toggle-row">
+              <div class="cookie-row-text">
+                <strong>Emotional Support Cookies.</strong>
+                <span>Hugs the pop-up boxes when you stare at them angrily.</span>
+              </div>
+              <input
+                type="checkbox"
+                class="cookie-switch"
+                checked
+                data-on-msg="Emotional support restored! The pop-up feels seen."
+                data-off-msg="Cold move. Who will comfort the alert boxes now?"
+              />
+              <span class="pixel-switch" aria-hidden="true"></span>
+            </label>
+
+            <label class="cookie-toggle-row">
+              <div class="cookie-row-text">
+                <strong>Ex-Stalking Cookies.</strong>
+                <span>Checks if you still hover over 'Unsubscribe' at 2 AM.</span>
+              </div>
+              <input
+                type="checkbox"
+                class="cookie-switch"
+                checked
+                data-on-msg="Re-enabled! Pretending not to notice your cursor."
+                data-off-msg="Healthy boundary unlocked! Moving on emotionally."
+              />
+              <span class="pixel-switch" aria-hidden="true"></span>
+            </label>
+
+            <label class="cookie-toggle-row">
+              <div class="cookie-row-text">
+                <strong>Midnight Snack Surveillance.</strong>
+                <span>Predicts instant noodles with 99.8% accuracy.</span>
+              </div>
+              <input
+                type="checkbox"
+                class="cookie-switch"
+                checked
+                data-on-msg="Noodle radar back online! Extra spicy mode."
+                data-off-msg="Your late-night Maggi intake is now classified."
+              />
+              <span class="pixel-switch" aria-hidden="true"></span>
+            </label>
+
+            <label class="cookie-toggle-row">
+              <div class="cookie-row-text">
+                <strong>Cookies That Judge Your Browser History.</strong>
+                <span>Quietly disappointed about those 37 open tabs.</span>
+              </div>
+              <input
+                type="checkbox"
+                class="cookie-switch"
+                checked
+                data-on-msg="Silent judgment resumed. Close 12 tabs maybe?"
+                data-off-msg="Tab-shaming disabled! Your 37 tabs are safe."
+              />
+              <span class="pixel-switch" aria-hidden="true"></span>
+            </label>
+          </div>
+
+          <p class="cookie-reaction" id="cookie-reaction" hidden></p>
+
+          <div class="cookie-actions">
+            <button type="button" id="cookie-accept-all-btn" class="arcade-btn btn-cookie-accept">
+              ACCEPT ALL
+            </button>
+            <button type="button" id="cookie-save-btn" class="arcade-btn btn-cookie-save">
+              SAVE MY CHOICES
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- =========================
+         8. THREE-STAGE POP-UP APOCALYPSE
+         ========================= -->
+    <div class="modal-backdrop alert-backdrop" id="alert-backdrop" hidden>
+      <!-- Stage 1: LEFT = STAY, RIGHT = CLOSE -->
+      <div class="nested-popup popup-stage-1" id="popup-stage-1" role="alertdialog" aria-modal="true" aria-labelledby="p1-title" hidden>
+        <div class="modal-bar modal-bar-pink">
+          <span class="modal-bar-title"><span class="warn-pulse" aria-hidden="true">⚠</span> ESCAPE ATTEMPT 1/3</span>
+          <span class="stage-tag">STAGE 1</span>
+        </div>
+        <div class="popup-progress">
+          <div class="popup-progress-fill fill-1"></div>
+        </div>
+        <div class="popup-body">
+          <h3 id="p1-title" class="popup-heading">WAIT... ARE YOU SURE?</h3>
+          <p class="popup-msg">Our emails have feelings too.</p>
+          <p class="popup-roast" id="popup-roast-1" hidden></p>
+          <div class="popup-actions">
+            <button type="button" class="arcade-btn btn-stay" data-stage="1" data-action="stay">
+              [ STAY ]
+            </button>
+            <button type="button" class="arcade-btn btn-escape" data-stage="1" data-action="close">
+              [ CLOSE ]
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Stage 2: SWAPPED! LEFT = LET ME GO, RIGHT = I LOVE EMAILS -->
+      <div class="nested-popup popup-stage-2" id="popup-stage-2" role="alertdialog" aria-modal="true" aria-labelledby="p2-title" hidden>
+        <div class="modal-bar modal-bar-yellow">
+          <span class="modal-bar-title"><span class="warn-pulse" aria-hidden="true">⚠</span> ESCAPE ATTEMPT 2/3</span>
+          <span class="stage-tag">SWAPPED!</span>
+        </div>
+        <div class="popup-progress">
+          <div class="popup-progress-fill fill-2"></div>
+        </div>
+        <div class="popup-body">
+          <h3 id="p2-title" class="popup-heading">YOU'RE MAKING A HUGE MISTAKE!</h3>
+          <p class="popup-msg">What if we send you an email about not sending emails?</p>
+          <p class="popup-roast" id="popup-roast-2" hidden></p>
+          <div class="popup-actions">
+            <button type="button" class="arcade-btn btn-escape" data-stage="2" data-action="close">
+              [ LET ME GO ]
+            </button>
+            <button type="button" class="arcade-btn btn-stay" data-stage="2" data-action="stay">
+              [ I LOVE EMAILS ]
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Stage 3: SWAPPED AGAIN! LEFT = OKAY, FINE (stay), RIGHT = ESCAPE ANYWAY (close) -->
+      <div class="nested-popup popup-stage-3" id="popup-stage-3" role="alertdialog" aria-modal="true" aria-labelledby="p3-title" hidden>
+        <div class="modal-bar modal-bar-cyan">
+          <span class="modal-bar-title"><span class="warn-pulse" aria-hidden="true">⚠</span> ESCAPE ATTEMPT 3/3</span>
+          <span class="stage-tag">FINAL</span>
+        </div>
+        <div class="popup-progress">
+          <div class="popup-progress-fill fill-3"></div>
+        </div>
+        <div class="popup-body">
+          <h3 id="p3-title" class="popup-heading">FINAL FINAL WARNING!</h3>
+          <p class="popup-msg">This is our third attempt at respecting your decision.</p>
+          <p class="popup-roast" id="popup-roast-3" hidden></p>
+          <div class="popup-actions">
+            <button type="button" class="arcade-btn btn-stay" data-stage="3" data-action="stay">
+              [ OKAY, FINE ]
+            </button>
+            <button type="button" class="arcade-btn btn-escape btn-escape-final" data-stage="3" data-action="close">
+              [ ESCAPE ANYWAY ]
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- =========================
+         9. HELPBOT 3000 – RETRO ROBOT CHATBOT
+         ========================= -->
+    <button type="button" id="helpbot-launcher" class="helpbot-launcher" hidden aria-label="Open HelpBot 3000">
+      <span class="launcher-robot" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="24" height="24" shape-rendering="crispEdges">
+          <rect x="11" y="1" width="2" height="3" fill="#FF3CAC" />
+          <rect x="4" y="4" width="16" height="14" fill="#FFE66D" />
+          <rect x="6" y="6" width="12" height="10" fill="#090014" />
+          <rect x="7" y="8" width="3" height="3" fill="#39FF14" />
+          <rect x="14" y="8" width="3" height="3" fill="#00F5FF" />
+          <rect x="8" y="13" width="8" height="2" fill="#FF3CAC" />
+        </svg>
+      </span>
+      <span class="launcher-text">HELPBOT 3000</span>
+      <span class="launcher-badge" id="bot-launcher-badge">1</span>
+    </button>
+
+    <aside class="helpbot-panel" id="helpbot-panel" aria-label="HelpBot 3000 chat panel">
+      <div class="helpbot-header">
+        <div class="bot-id">
+          <div class="bot-avatar" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="30" height="30" shape-rendering="crispEdges">
+              <rect x="10" y="0" width="4" height="2" fill="#FF3CAC" />
+              <rect x="11" y="2" width="2" height="3" fill="#FFE66D" />
+              <rect x="3" y="5" width="18" height="14" fill="#A855F7" />
+              <rect x="5" y="7" width="14" height="10" fill="#090014" />
+              <rect x="7" y="9" width="3" height="3" fill="#39FF14" />
+              <rect x="14" y="9" width="3" height="3" fill="#00F5FF" />
+              <rect x="8" y="14" width="8" height="2" fill="#FFE66D" />
+            </svg>
+          </div>
+          <div>
+            <div class="bot-title">HELPBOT 3000</div>
+            <div class="bot-online" id="bot-status-line">
+              <span class="online-dot" aria-hidden="true"></span>
+              ONLINE • USELESS
+            </div>
+          </div>
+        </div>
+        <button type="button" class="mini-close-btn" id="minimize-bot-btn" aria-label="Minimize HelpBot">_</button>
+      </div>
+
+      <div class="helpbot-messages" id="helpbot-messages" role="log" aria-live="polite"></div>
+
+      <!-- Typing Indicator -->
+      <div class="bot-typing" id="bot-typing" hidden>
+        <span>Bot is typing</span>
+        <span class="typing-dots" aria-hidden="true"><span></span><span></span><span></span></span>
+      </div>
+
+      <!-- 3 Quick Replies -->
+      <div class="bot-quick-replies" id="bot-quick-replies">
+        <button type="button" class="quick-reply-btn" data-topic="unsub">
+          ▸ How do I unsubscribe?
+        </button>
+        <button type="button" class="quick-reply-btn" data-topic="popups">
+          ▸ Why are there so many popups?
+        </button>
+        <button type="button" class="quick-reply-btn" data-topic="human">
+          ▸ I want to speak to a human.
+        </button>
+      </div>
+
+      <!-- Visible [TALK TO A HUMAN] Button -->
+      <div class="bot-human-bar">
+        <button type="button" id="talk-human-btn" class="arcade-btn btn-talk-human">
+          [ TALK TO A HUMAN ]
+        </button>
+      </div>
+    </aside>
+  </div>
+
+  <!-- =========================
+       12. FINAL ARCADE VICTORY SCREEN
+       ========================= -->
+  <section id="victory-screen" class="victory-screen" hidden aria-labelledby="victory-title">
+    <canvas id="confetti-canvas" class="confetti-canvas" aria-hidden="true"></canvas>
+
+    <div class="victory-card">
+      <div class="victory-check" aria-hidden="true">
+        <svg viewBox="0 0 64 64" width="64" height="64" fill="none">
+          <circle cx="32" cy="32" r="28" stroke="#39FF14" stroke-width="4" />
+          <path
+            class="check-path"
+            d="M19 33 L28 42 L46 23"
+            stroke="#39FF14"
+            stroke-width="5"
+            stroke-linecap="square"
+          />
+        </svg>
+      </div>
+
+      <p class="victory-eyebrow">★ STAGE CLEAR • ALL CLEARED &amp; UNSUBSCRIBED ★</p>
+      <h2 id="victory-title" class="victory-heading">
+        YOU HAVE DEFEATED THE POP-UP APOCALYPSE!
+      </h2>
+      <p class="victory-sub">
+        YOUR INBOX IS FREE. YOUR COOKIES ARE REJECTED. YOUR SANITY IS QUESTIONABLE.
+      </p>
+
+      <div class="victory-scorecard">
+        <div class="score-tile">
+          <span class="score-label">POPUPS DEFEATED</span>
+          <strong id="final-popups">3</strong>
+        </div>
+        <div class="score-tile">
+          <span class="score-label">COOKIES REJECTED</span>
+          <strong id="final-cookies">5</strong>
+        </div>
+        <div class="score-tile">
+          <span class="score-label">ESCAPE ATTEMPTS</span>
+          <strong id="final-escapes">3</strong>
+        </div>
+        <div class="score-tile">
+          <span class="score-label">EMAILS AVOIDED</span>
+          <strong id="final-emails">47</strong>
+        </div>
+        <div class="score-tile">
+          <span class="score-label">BOT FRUSTRATION</span>
+          <strong id="final-bot">0%</strong>
+        </div>
+        <div class="score-tile">
+          <span class="score-label">PEAK RAGE METER</span>
+          <strong id="final-rage">0%</strong>
+        </div>
+      </div>
+
+      <!-- Interactive CardDeal 3D Victory Showcase -->
+      <div id="victory-card-deal-mount" class="victory-card-deal-mount" aria-label="Victory card deal showcase"></div>
+
+      <button type="button" id="reset-chaos-btn" class="arcade-btn btn-reset-chaos">
+        [ RESET THE CHAOS ]
+      </button>
+    </div>
+  </section>
+
+  <!-- Centered Arcade Dodging Taunt Overlay (non-blocking pointer-events: none) -->
+  <div id="center-taunt" class="center-taunt" role="status" aria-live="polite" hidden></div>
+
+  <!-- Additive Maximum Ragebait Popup Layer (non-blocking wrapper) -->
+  <div id="chaos-popup-layer" class="chaos-popup-layer" aria-live="polite" aria-atomic="false"></div>
+  <div id="chaos-level-chip" class="chaos-level-chip" hidden>
+    <span class="chaos-level-text" id="chaos-level-text">LEVEL 1 // MILD ANNOYANCE</span>
+  </div>
+
+  <script src="script.js"></script>
+  <script src="chaos-max.js"></script>
+  <script src="victory-folder.js"></script>
+</body>
+</html>
